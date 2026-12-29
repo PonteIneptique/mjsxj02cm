@@ -1,0 +1,12 @@
+{
+  "domain": "ipc009_ptz",
+  "name": "IPC009 PTZ Camera (local, no cloud)",
+  "codeowners": ["@you"],
+  "config_flow": true,
+  "documentation": "https://github.com/YOUR_GITHUB_USERNAME/ipc009-ptz-ha",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/YOUR_GITHUB_USERNAME/ipc009-ptz-ha/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

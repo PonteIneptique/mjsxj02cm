@@ -1,0 +1,17 @@
+# This is the motor-control + page process (port 5000). You also need
+# mi-camera-video.service for the video stream (port 5001) -- deliberately
+# a SEPARATE unit/process, not a thread here, so a CPU-heavy video transcode
+# can never block motor commands. See video_server.py's docstring.
+[Unit]
+Description=Mi/Chuangmi IPC009 local control webapp (motor + page)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/mi-camera-262544203/webapp
+ExecStart=/opt/mi-camera-262544203/webapp/venv/bin/python3 app.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

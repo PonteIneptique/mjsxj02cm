@@ -1,0 +1,20 @@
+[package]
+name = "ipc009-camera-service"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "ipc009-camera-service"
+path = "src/main.rs"
+
+[dependencies]
+tiny_http = "0.12"
+md-5 = "0.10"
+aes = "0.8"
+cbc = { version = "0.1", features = ["std"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+panic = "abort"

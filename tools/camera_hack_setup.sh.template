@@ -1,0 +1,70 @@
+#!/bin/sh
+# Brings up WiFi + SSH automatically at boot, without touching the stock
+# firmware. Runs in the background from boot_hook.sh, in parallel with the
+# real camera init. Safe to re-run by hand too.
+#
+# This is a TEMPLATE: __WIFI_SSID__/__WIFI_PSK__ below get substituted with
+# your real WiFi credentials (from the repo's .env) by
+# tools/render_camera_hack_setup.py before this is pushed to the camera.
+# Never fill them in here directly -- this file is meant to be shared.
+HACK=/mnt/data/hack
+LOG=$HACK/setup.log
+exec >>"$LOG" 2>&1
+echo "=== camera_hack_setup.sh starting $(date) (uptime $(cut -d' ' -f1 /proc/uptime)) ==="
+
+# Give the kernel a moment to settle (module load, mdev, etc.)
+sleep 3
+
+# --- WiFi (STA, manual wpa_supplicant/udhcpc; never touches nvram/wifi_start.sh) ---
+if ! ifconfig wlan0 2>/dev/null | grep -q "inet addr"; then
+    modprobe mt7601Usta
+    ifconfig wlan0 up
+    iwconfig wlan0 mode Managed
+    mkdir -p /var/run/wpa_supplicant
+    cat > /tmp/wpa_supplicant_manual.conf << 'WPAEOF'
+ctrl_interface=/var/run/wpa_supplicant
+update_config=1
+network={
+ ssid="__WIFI_SSID__"
+ psk="__WIFI_PSK__"
+ key_mgmt=WPA-PSK
+ proto=WPA WPA2
+ scan_ssid=1
+}
+WPAEOF
+    wpa_supplicant -Dnl80211 -iwlan0 -c /tmp/wpa_supplicant_manual.conf -B
+
+    i=0
+    while [ $i -lt 30 ]; do
+        wpa_cli -i wlan0 status 2>/dev/null | grep -q 'wpa_state=COMPLETED' && break
+        sleep 1
+        i=$((i + 1))
+    done
+    echo "wifi associated after ${i}s"
+    udhcpc -i wlan0 -n -q
+fi
+echo "wlan0: $(ifconfig wlan0 | grep 'inet addr')"
+
+# --- loopback, needed by dropbear's NSS lookups and anything else local ---
+ifconfig lo 2>/dev/null | grep -q "inet addr" || ifconfig lo 127.0.0.1 netmask 255.0.0.0 up
+
+# --- SSH (dropbear, run straight out of /mnt/data, no /tmp copy needed) ---
+if ! ps | grep -v grep | grep -q "sbin/dropbear "; then
+    DB=$HACK/dropbear_bin
+    KEYS=$HACK/dropbear_keys
+
+    # passwd/shadow/group overlay so dropbear's NSS lookups resolve "root"
+    mkdir -p /tmp/optroot/etc
+    cp -a /etc/passwd /etc/group /etc/shadow /etc/nsswitch.conf /tmp/optroot/etc/
+    # persistent root password hash (set once by the person who set this up)
+    sed -i "s#^root:[^:]*:#root:$(cat $HACK/root_pw_hash):#" /tmp/optroot/etc/shadow
+    mount --bind /tmp/optroot /opt
+
+    # root home + authorized_keys, off the world-writable /tmp
+    mount --bind $HACK/sshhome /root
+
+    $DB/lib/ld-2.23.so --library-path $DB/lib $DB/sbin/dropbear \
+        -E -r "$KEYS/rsa" -r "$KEYS/ecdsa" -r "$KEYS/ed25519" \
+        -p 22 -P /tmp/dropbear.pid
+fi
+echo "=== camera_hack_setup.sh done $(date) ==="

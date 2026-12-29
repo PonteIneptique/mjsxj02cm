@@ -1,0 +1,10 @@
+[package]
+name = "spi-motor"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+libc = "0.2"
+
+[profile.release]
+panic = "abort"

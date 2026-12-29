@@ -1,0 +1,117 @@
+# Home Assistant integration for the hacked IPC009 camera -- no Python
+# anywhere in this path.
+#
+# Approach: rather than fighting HA's official "Xiaomi Miio" integration
+# (which expects a cloud-bound device and doesn't expose this camera's
+# motor control well), we point HA at:
+#   - the RTSP relay (video)   -> HA's built-in `generic` camera platform,
+#     pulling straight from the camera's own rtspserver. HA's `stream`
+#     component (ffmpeg, HA-side) handles this with zero extra code of ours.
+#   - the motor move endpoints -> `rest_command` + `script`, hitting the
+#     small Rust binary in ../rust-motor-api/ (NOT the Python webapp -- that
+#     one's only for the standalone browser page, not needed for HA at all).
+#
+# Requirements before this works:
+#   1. On the camera itself: framegrabber + rtspserver running (see
+#      ../tools/camera_hack_setup.sh and ../README.md "Video" section).
+#      They are NOT started by boot persistence yet -- start them by hand
+#      after each camera reboot, or add that to camera_hack_setup.sh.
+#   2. On an always-on host reachable from HA -- e.g. a TrueNAS SCALE App
+#      if that's your hypervisor (see ../rust-motor-api/Dockerfile), or a
+#      plain systemd service on any Linux box you fully control (see
+#      ../rust-motor-api/mi-camera-motor.service) -- NOT your desktop and
+#      NOT HA OS's own VM disk, both of which are the wrong place for a
+#      persistent custom service for different reasons (one isn't always
+#      on, the other can get its changes wiped by an update).
+#   3. Replace MOTOR_API_HOST and CAMERA_IP below with your actual addresses.
+#
+# Pan/tilt: single-step feels tiny per button press, so left/right use a
+# 5-step burst (`/move/<dir>/5`) and up/down a 2-step burst (the tilt axis
+# has much less physical travel before hitting its hard stop -- confirmed
+# via `down overflow` after only ~4 cumulative steps in testing -- so a
+# smaller burst avoids wasting most of a tap slamming into the limit).
+# "Find center" runs rust-motor-api's self-calibrating /autohome: drives
+# both axes to their real hardware hard stops, measures the range, and
+# walks to the midpoint -- no manual positioning needed, see
+# rust-motor-api's README/source comment. Takes 30-60s for real (it's
+# actually moving the motor), hence the longer `timeout:` below -- HA's
+# rest_command default (10s) would otherwise time out and report failure
+# even though the camera is still fine. "Center" is the fast everyday
+# button that just walks back to wherever home currently is (set by
+# "Find center", or fine-tuned afterward with "Set home" if you'd rather
+# point it somewhere specific than the hardware midpoint). Position
+# survives rust-motor-api restarts (persisted to STATE_FILE), but not a
+# change of host for that service.
+
+camera:
+  - platform: generic
+    name: IPC009 local
+    stream_source: rtsp://CAMERA_IP:8554/mainstream
+    # still frame grabbed from the RTSP stream for the dashboard thumbnail
+    still_image_url: null
+    verify_ssl: false
+
+rest_command:
+  ipc009_move_up:
+    url: "http://MOTOR_API_HOST:5002/move/up/2"
+    method: POST
+  ipc009_move_down:
+    url: "http://MOTOR_API_HOST:5002/move/down/2"
+    method: POST
+  ipc009_move_left:
+    url: "http://MOTOR_API_HOST:5002/move/left/5"
+    method: POST
+  ipc009_move_right:
+    url: "http://MOTOR_API_HOST:5002/move/right/5"
+    method: POST
+  ipc009_center:
+    url: "http://MOTOR_API_HOST:5002/center"
+    method: POST
+  ipc009_sethome:
+    url: "http://MOTOR_API_HOST:5002/sethome"
+    method: POST
+  ipc009_autohome:
+    url: "http://MOTOR_API_HOST:5002/autohome"
+    method: POST
+    timeout: 90
+
+script:
+  ipc009_move_up:
+    alias: "IPC009: tilt up"
+    icon: mdi:arrow-up-bold
+    sequence:
+      - action: rest_command.ipc009_move_up
+  ipc009_move_down:
+    alias: "IPC009: tilt down"
+    icon: mdi:arrow-down-bold
+    sequence:
+      - action: rest_command.ipc009_move_down
+  ipc009_move_left:
+    alias: "IPC009: pan left"
+    icon: mdi:arrow-left-bold
+    sequence:
+      - action: rest_command.ipc009_move_left
+  ipc009_move_right:
+    alias: "IPC009: pan right"
+    icon: mdi:arrow-right-bold
+    sequence:
+      - action: rest_command.ipc009_move_right
+  ipc009_center:
+    alias: "IPC009: center"
+    icon: mdi:image-filter-center-focus
+    sequence:
+      - action: rest_command.ipc009_center
+  ipc009_sethome:
+    alias: "IPC009: set current position as home"
+    icon: mdi:home-plus
+    sequence:
+      - action: rest_command.ipc009_sethome
+  ipc009_autohome:
+    alias: "IPC009: find center (self-calibrating, ~30-60s)"
+    icon: mdi:crosshairs-gps
+    sequence:
+      - action: rest_command.ipc009_autohome
+
+# Each script above shows up as its own entity (script.ipc009_move_up etc.)
+# that you can drop straight onto a dashboard as a button, or call from
+# automations. No custom_component needed.

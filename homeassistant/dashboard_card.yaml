@@ -1,0 +1,86 @@
+# Lovelace card: video feed + a proper D-pad (3x3 grid, blanks in the
+# corners) with a center button in the middle and "set home" below it.
+# Add under a view's `cards:` list. Requires the entities/scripts from
+# configuration.yaml.snippet to already exist.
+type: vertical-stack
+cards:
+  - type: picture-entity
+    entity: camera.ipc009_local
+    name: IPC009
+    camera_view: live
+    show_state: false
+
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+      - type: button
+        show_name: false
+        icon: ""
+      - type: button
+        name: Up
+        icon: mdi:arrow-up-bold
+        icon_height: 36px
+        tap_action:
+          action: call-service
+          service: script.ipc009_move_up
+      - type: button
+        show_name: false
+        icon: ""
+
+      - type: button
+        name: Left
+        icon: mdi:arrow-left-bold
+        icon_height: 36px
+        tap_action:
+          action: call-service
+          service: script.ipc009_move_left
+      - type: button
+        name: Center
+        icon: mdi:image-filter-center-focus
+        icon_height: 36px
+        tap_action:
+          action: call-service
+          service: script.ipc009_center
+      - type: button
+        name: Right
+        icon: mdi:arrow-right-bold
+        icon_height: 36px
+        tap_action:
+          action: call-service
+          service: script.ipc009_move_right
+
+      - type: button
+        show_name: false
+        icon: ""
+      - type: button
+        name: Down
+        icon: mdi:arrow-down-bold
+        icon_height: 36px
+        tap_action:
+          action: call-service
+          service: script.ipc009_move_down
+      - type: button
+        show_name: false
+        icon: ""
+
+  - type: horizontal-stack
+    cards:
+      - type: button
+        name: Set home
+        icon: mdi:home-plus
+        show_icon: true
+        tap_action:
+          action: call-service
+          service: script.ipc009_sethome
+          confirmation:
+            text: "Make this the new center-button target?"
+      - type: button
+        name: Find center
+        icon: mdi:crosshairs-gps
+        show_icon: true
+        tap_action:
+          action: call-service
+          service: script.ipc009_autohome
+          confirmation:
+            text: "Self-calibrating homing: drives to both hardware limits on each axis, takes 30-60s. Proceed?"

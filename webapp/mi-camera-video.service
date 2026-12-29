@@ -1,0 +1,13 @@
+[Unit]
+Description=Mi/Chuangmi IPC009 video stream (separate process from motor control on purpose)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/mi-camera-262544203/webapp
+ExecStart=/opt/mi-camera-262544203/webapp/venv/bin/python3 video_server.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

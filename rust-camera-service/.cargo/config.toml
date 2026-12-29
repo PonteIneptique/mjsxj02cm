@@ -1,0 +1,3 @@
+[target.armv7-unknown-linux-musleabihf]
+linker = "/home/tclerice/wpa-build/toolchain/bin/armv7l-linux-musleabihf-gcc"
+rustflags = ["-C", "target-feature=+crt-static"]

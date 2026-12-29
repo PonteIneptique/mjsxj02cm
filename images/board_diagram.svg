@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Schematic (not photorealistic) top-down diagram of the LSAM023E1-1 board,
+  redrawn from a real annotated reference photo (see
+  board_uart_pads_annotated.png) with pad positions measured in mm from the
+  top-left mounting hole as the origin. Scale: 14px/mm.
+-->
+<svg width="820" height="660" viewBox="-80 -60 820 660" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+  <defs>
+    <style>
+      .lbl { font-size: 13px; fill: #ddd; }
+      .lbl-bg { fill: #111; opacity: 0.85; }
+      .dim { font-size: 11px; fill: #0bd; }
+      .mm { stroke: #0bd; stroke-width: 1; stroke-dasharray: 3,3; }
+    </style>
+  </defs>
+
+  <!-- board outline (approximate; the real board is a rounded/circular
+       shape, this is simplified since only the pad coordinates below are
+       measured precisely) -->
+  <rect x="-70" y="-50" width="760" height="560" rx="160" fill="#1b1b1b" stroke="#444" stroke-width="2"/>
+
+  <!-- mounting holes, scale 14 px/mm -->
+  <g stroke="#0bd" stroke-width="2" fill="none">
+    <circle cx="0" cy="0" r="16"/>
+    <circle cx="599" cy="0" r="16"/>
+    <circle cx="0" cy="470" r="16"/>
+    <circle cx="599" cy="470" r="16"/>
+  </g>
+  <text x="-18" y="-24" class="dim">0,0</text>
+  <line x1="0" y1="0" x2="599" y2="0" class="mm"/>
+  <text x="520" y="-10" class="dim">X 42.8mm</text>
+  <line x1="0" y1="0" x2="0" y2="470" class="mm"/>
+  <text x="8" y="490" class="dim">Y 33.6mm</text>
+
+  <!-- QR / SD card module, top area -->
+  <rect x="300" y="-50" width="220" height="120" fill="#2a2a1a" stroke="#665" stroke-width="1.5"/>
+  <text x="330" y="15" class="lbl">SD / QR label</text>
+
+  <!-- ISP/sensor silkscreen footprint -->
+  <rect x="210" y="130" width="280" height="260" fill="none" stroke="#777" stroke-width="1.5"/>
+  <!-- lens/sensor module -->
+  <rect x="300" y="235" width="100" height="70" fill="#444" stroke="#5a5" stroke-width="2"/>
+  <text x="305" y="275" class="lbl" fill="#bbb" font-size="11">sensor</text>
+
+  <!-- board marking -->
+  <text x="560" y="300" class="lbl" fill="#999" transform="rotate(90 560 300)">LSAM023E1-1</text>
+
+  <!-- alternate ground pad, north of the lens: this is the one that
+       actually worked -->
+  <circle cx="350" cy="80" r="14" fill="none" stroke="#3cf" stroke-width="3"/>
+  <circle cx="350" cy="80" r="5" fill="#3cf"/>
+  <rect x="368" y="55" width="260" height="22" class="lbl-bg"/>
+  <text x="372" y="71" class="lbl" fill="#3cf">alt. ground (worked) x21 y6</text>
+
+  <!-- GND pad: designated point, hard to solder (ground plane pulls heat) -->
+  <circle cx="43" cy="46" r="14" fill="none" stroke="#5c5" stroke-width="3"/>
+  <rect x="62" y="34" width="230" height="22" class="lbl-bg"/>
+  <text x="66" y="50" class="lbl" fill="#5c5">GND (designated, hard) x3.1 y3.3</text>
+
+  <!-- RX0 / TX0 pads -->
+  <circle cx="-31" cy="203" r="14" fill="none" stroke="#e77" stroke-width="3"/>
+  <rect x="20" y="170" width="150" height="22" class="lbl-bg"/>
+  <text x="24" y="186" class="lbl" fill="#e77">RX0 x-2.2 y14.5</text>
+
+  <circle cx="-1" cy="203" r="14" fill="none" stroke="#fc3" stroke-width="3"/>
+  <rect x="80" y="213" width="150" height="22" class="lbl-bg"/>
+  <text x="84" y="229" class="lbl" fill="#fc3">TX0 x-0.1 y14.5</text>
+
+  <!-- caption -->
+  <rect x="-70" y="500" width="760" height="75" class="lbl-bg"/>
+  <text x="-60" y="520" class="lbl" font-size="12">GND pad proved hard to solder (large ground-plane pour pulls heat away --</text>
+  <text x="-60" y="538" class="lbl" font-size="12">a known beginner trap, not unique to this board). The round pad just</text>
+  <text x="-60" y="556" class="lbl" font-size="12">north of the lens/sensor module (also tied to ground) worked instead.</text>
+</svg>

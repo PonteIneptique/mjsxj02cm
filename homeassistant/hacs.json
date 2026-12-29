@@ -1,0 +1,6 @@
+{
+  "name": "IPC009 PTZ Camera",
+  "render_readme": true,
+  "domains": ["camera", "button"],
+  "homeassistant": "2024.1.0"
+}

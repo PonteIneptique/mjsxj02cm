@@ -1,0 +1,16 @@
+[Unit]
+Description=IPC009 motor API (Rust, miIO protocol direct) for Home Assistant
+After=network-online.target
+
+[Service]
+Type=simple
+Environment=CAMERA_IP=REPLACE_WITH_CAMERA_IP
+Environment=CAMERA_TOKEN=REPLACE_WITH_HEX_TOKEN
+Environment=BIND_ADDR=0.0.0.0:5002
+Environment=STATE_FILE=/opt/mi-camera-262544203/rust-motor-api/motor_state.json
+ExecStart=/opt/mi-camera-262544203/rust-motor-api/target/release/ipc009-motor
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+# Alternative to the TrueNAS Apps UI, if you'd rather deploy via Docker
+# Compose directly (e.g. over SSH on the TrueNAS box, or with Dockge/
+# Portainer pointed at this file). Equivalent to the "Custom App" steps
+# documented in Dockerfile's header comment.
+#
+#   docker compose up -d --build
+#
+# Edit CAMERA_TOKEN below first, and ./data/ is created alongside this
+# file to persist motor_state.json across restarts/updates.
+services:
+  ipc009-motor:
+    build: .
+    image: rust-motor-api:latest
+    restart: unless-stopped
+    ports:
+      - "5002:5002"
+    environment:
+      CAMERA_IP: "REPLACE_WITH_CAMERA_IP"
+      CAMERA_TOKEN: "REPLACE_WITH_HEX_TOKEN"
+      BIND_ADDR: "0.0.0.0:5002"
+      STATE_FILE: "/data/motor_state.json"
+    volumes:
+      - ./data:/data

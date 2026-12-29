@@ -1,0 +1,18 @@
+# Real secrets -- never commit. Share .env.example instead.
+.env
+
+# WiFi credentials get rendered into this from the .template; never commit
+# the rendered version.
+tools/camera_hack_setup.sh
+
+# Per-build artifacts
+**/target/
+Cargo.lock.bak
+
+# Runtime state, not useful to version
+rust-motor-api/motor_state.json
+**/*.log
+
+# Serial console / UART capture logs (tools/logs/) -- can contain anything
+# that was on-screen during a session, including transient secrets
+tools/logs/

@@ -1,0 +1,14 @@
+[target.armv7-unknown-linux-gnueabihf]
+linker = "arm-linux-gnueabihf-gcc"
+rustflags = [
+    "-C", "link-arg=-nostdlib",
+    "-C", "link-arg=-nostartfiles",
+    "-C", "link-arg=-Wl,-e,_start",
+    "-C", "link-arg=-Wl,--unresolved-symbols=ignore-all",
+    "-C", "link-arg=-Wl,--allow-shlib-undefined",
+    "-C", "link-arg=-L/home/tclerice/claude/ipcam/work/data/bin",
+    "-C", "link-arg=-lshbf",
+    "-C", "link-arg=-lshbfev",
+    "-C", "link-arg=-lev",
+    "-C", "link-arg=-Wl,-rpath,/mnt/data/lib:/lib:/usr/lib",
+]
