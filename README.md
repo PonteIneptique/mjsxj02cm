@@ -1,5 +1,20 @@
 # Xiaomi/Chuangmi IPC009 ("mijia_camera") — cloud-free local takeover
 
+## TL;DR
+
+Took over a Xiaomi `chuangmi.camera.ipc009` through its UART debug header
+(no flash reflash, no soldering to the flash chip, nothing written to
+squashfs) so it runs fully on the local network with **no Xiaomi cloud
+account**. Persistent SSH + WiFi survive reboots. Live RTSP video, pan/tilt
+motor control (via the real miIO protocol, plus a fully reverse-engineered
+direct-SPI path), and night-mode IR control all work locally, wired into
+Home Assistant through a small custom Rust HTTP API — speaker/mic are the
+only things that don't work. Everything here is parameterized through a
+`.env` file (see `.env.example`) so the repo can be shared without leaking
+real WiFi/SSH credentials. Start at [Hardware](#hardware) for the physical
+access method, or [Replay checklist](#replay-checklist-for-a-new-unit) for
+the condensed step list if you have another unit in hand.
+
 Full writeup of taking over a `chuangmi.camera.ipc009` (firmware 3.4.6) via its
 UART debug header, so it can be used entirely on the local network with no
 Xiaomi cloud account, while keeping every change reversible (nothing written
