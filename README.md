@@ -194,9 +194,12 @@ cam = ChuangmiCamera("<camera-ip>", "<token-hex>", model="chuangmi.camera.ipc009
 cam.rotate(Direction.Left)   # Left=1, Right=2, Up=3, Down=4
 ```
 
-Token: `***REMOVED_CAMERA_TOKEN***` for this specific unit (nvram `miio_token`) — a new
-unit will have a different one; read it the same way (`factory get miio_token`
-or `mortoxc get nvram default miio_token` over SSH).
+Token: read from this unit's own nvram, never hardcoded anywhere in this
+repo (see `.env.example` -> `CAMERA_TOKEN`) — every unit has a different
+one. Get yours over SSH with `factory get miio_token` or `mortoxc get nvram
+default miio_token`; it comes back as ASCII (e.g. `AbCdEfGhIjKlMnOp`), but
+the Python `miio` library and this repo's Rust services both want it
+hex-encoded — convert with `python3 -c "import sys; print(sys.argv[1].encode().hex())" '<ascii-token>'`.
 
 A `right overflow` / `down overflow` error response is **success**, not
 failure — it means the command reached the motor driver fine and the arm is
