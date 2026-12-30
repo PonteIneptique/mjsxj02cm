@@ -26,10 +26,15 @@ def main():
 
     ssid = camera_env.require("WIFI_SSID")
     psk = camera_env.require("WIFI_PSK")
+    tz_name = camera_env.get("TZ_NAME", "UTC")
 
     with open(TEMPLATE) as f:
         content = f.read()
-    content = content.replace("__WIFI_SSID__", ssid).replace("__WIFI_PSK__", psk)
+    content = (
+        content.replace("__WIFI_SSID__", ssid)
+        .replace("__WIFI_PSK__", psk)
+        .replace("__TZ_NAME__", tz_name)
+    )
 
     with open(out_path, "w") as f:
         f.write(content)

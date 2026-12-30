@@ -16,3 +16,4 @@ rust-motor-api/motor_state.json
 # Serial console / UART capture logs (tools/logs/) -- can contain anything
 # that was on-screen during a session, including transient secrets
 tools/logs/
+__pycache__/

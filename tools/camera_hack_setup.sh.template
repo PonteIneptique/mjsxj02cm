@@ -45,6 +45,34 @@ WPAEOF
 fi
 echo "wlan0: $(ifconfig wlan0 | grep 'inet addr')"
 
+# --- Clock (no RTC battery on this board, so it boots at 1970-01-01 every
+# time; no WAN access either -- see README's "Clock has no battery" note --
+# so NTP/public time servers are unreachable. Pull the current time instead
+# from the local gateway's own web server's HTTP Date: response header,
+# which is LAN-local and present on essentially any router.) ---
+GW=$(route -n 2>/dev/null | awk '/^0.0.0.0/ {print $2; exit}')
+if [ -n "$GW" ]; then
+    HDR=$(curl -sI --max-time 5 "http://$GW/" 2>/dev/null \
+        | grep -i '^Date:' | sed 's/^[Dd]ate: *//; s/\r//')
+    if [ -n "$HDR" ]; then
+        CONV=$(date -u -D '%a, %d %b %Y %H:%M:%S GMT' -d "$HDR" +'%Y.%m.%d-%H:%M:%S' 2>/dev/null)
+        if [ -n "$CONV" ]; then
+            date -u -s "$CONV"
+            echo "clock synced from $GW: $(date)"
+        else
+            echo "clock sync: couldn't parse Date header '$HDR'"
+        fi
+    else
+        echo "clock sync: no Date header from gateway $GW"
+    fi
+else
+    echo "clock sync: no default route yet, skipped"
+fi
+# Timezone: __TZ_NAME__ gets substituted by render_camera_hack_setup.py from
+# .env's TZ_NAME (zoneinfo name, e.g. Europe/Paris) -- defaults to UTC if unset.
+ln -sf "/usr/share/zoneinfo/__TZ_NAME__" /mnt/data/etc/TZ
+echo "timezone: $(date)"
+
 # --- loopback, needed by dropbear's NSS lookups and anything else local ---
 ifconfig lo 2>/dev/null | grep -q "inet addr" || ifconfig lo 127.0.0.1 netmask 255.0.0.0 up
 

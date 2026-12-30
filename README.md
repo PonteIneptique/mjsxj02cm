@@ -1022,11 +1022,26 @@ instead — same endpoints (`/move/<dir>`, `/center`, `/autohome`,
   Same `.env`-backed credentials as `sshcam.py` above.
 - `tools/mini_helper.sh` — see [Persistence](#persistence-wifi--ssh-across-reboots).
 - `tools/camera_hack_setup.sh.template` — the full idempotent boot-time
-  bring-up (WiFi, dropbear, `mini_helper.sh`, nvram `power` fix). Installed
-  via cron. WiFi SSID/password are `__WIFI_SSID__`/`__WIFI_PSK__`
-  placeholders — render with `tools/render_camera_hack_setup.py` (reads
-  `WIFI_SSID`/`WIFI_PSK` from `.env`) before pushing to the camera; the
+  bring-up (WiFi, clock/timezone, dropbear, `mini_helper.sh`, nvram `power`
+  fix). Installed via cron. WiFi SSID/password are
+  `__WIFI_SSID__`/`__WIFI_PSK__` placeholders, timezone is `__TZ_NAME__` —
+  render with `tools/render_camera_hack_setup.py` (reads `WIFI_SSID`,
+  `WIFI_PSK`, `TZ_NAME` from `.env`) before pushing to the camera; the
   rendered output is gitignored, never commit it.
+- **Clock has no battery**: this board has no RTC, so it boots at
+  `1970-01-01` every single time and there's also **no WAN access** at all
+  from the camera's network (confirmed: DNS resolves fine, but TCP/ICMP to
+  any external IP times out — by design, this device should never need the
+  internet), so public NTP servers are unreachable. The boot hook instead
+  pulls the current time from **the LAN gateway's own web server**: a plain
+  `curl -sI http://<gateway>/` works against virtually any router (ours is
+  a UniFi gateway on `nginx`) and its `Date:` response header is accurate
+  to the second — no auth, no WAN, no extra service needed. The hook then
+  applies your chosen `TZ_NAME` (e.g. `Europe/Paris`) by repointing
+  `/mnt/data/etc/TZ` (jffs2, writable) at the matching
+  `/usr/share/zoneinfo/...` file already present in the squashfs. Runs on
+  every boot/WiFi-reconnect, so the clock and timezone self-correct without
+  manual intervention — just set `TZ_NAME` in `.env` once.
 - `tools/camera_env.py` — tiny dependency-free `.env` loader shared by the
   Python tools above; see `.env.example` at the repo root for the full
   variable list.
@@ -1044,6 +1059,7 @@ instead — same endpoints (`/move/<dir>`, `/center`, `/autohome`,
 0. Copy `.env.example` to `.env` at the repo root and fill in this unit's
    real `CAMERA_IP`, `CAMERA_SSH_PASSWORD` (whatever you choose to set the
    root password hash to, see step 5), `CAMERA_TOKEN`, `WIFI_SSID`/`WIFI_PSK`,
+   `TZ_NAME` (your zoneinfo name, see [Clock has no battery](#hardware)),
    `CAMERA_MAC`/`CAMERA_DID`. Every tool below reads from this file (via
    `tools/camera_env.py`) instead of anything being hardcoded, specifically
    so this repo can be shared without leaking your network's credentials.
